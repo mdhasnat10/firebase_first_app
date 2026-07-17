@@ -1,5 +1,8 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_first_app/models/football_match.dart';
 import 'package:flutter/material.dart';
 
@@ -42,16 +45,25 @@ class _HomeScreenState extends State<HomeScreen> {
   // }
 
   @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    // FirebaseCrashlytics.instance.log('Home Screen Loaded');
+    FirebaseAnalytics.instance.setUserId(id: FirebaseAuth.instance.currentUser?.uid);
+    // FirebaseAnalytics.instance.logEvent(name: 'Home_Screen');
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Home'),
-        actions: [IconButton(onPressed: () {}, icon: Icon(Icons.logout))],
+        actions: [IconButton(onPressed: _onTapLogoutButton, icon: const Icon(Icons.logout))],
       ),
       body: StreamBuilder(
         stream: FirebaseFirestore.instance.collection('football').snapshots(),
         builder: (context, snapshot) {
-          if (snapshot.connectionState == .waiting) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
             return Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError) {
@@ -59,7 +71,6 @@ class _HomeScreenState extends State<HomeScreen> {
           }
 
           List<FootballMatch> footballMatchList = [];
-
           for (DocumentSnapshot doc in snapshot.data!.docs) {
             footballMatchList.add(
               FootballMatch.fromJson(
@@ -108,11 +119,11 @@ class _HomeScreenState extends State<HomeScreen> {
   void _onTapAddNewMatch() {
     FootballMatch footballMatch = FootballMatch(
       id: 'porvsmor',
-      team1Name: 'Brazil',
-      team2Name: 'Morocco',
-      team1Score: 1,
+      team1Name: 'Argentina',
+      team2Name: 'England',
+      team1Score: 2,
       team2Score: 1,
-      winnerTeam: '',
+      winnerTeam: 'Argentina',
       isRunning: false,
     );
     //ADD matches by SET and Add
@@ -127,10 +138,13 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _onDismisses(String docId) {
+    FirebaseAnalytics.instance.logEvent(name: 'Deleted match');
     FirebaseFirestore.instance.collection('football').doc(docId).delete();
   }
 
   void _onTapLogoutButton() {
+    FirebaseCrashlytics.instance.log('On tapped Logged Out button');
+    // throw Exception('Test Crashlytics');
     FirebaseAuth.instance.signOut();
   }
 }

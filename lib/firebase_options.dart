@@ -54,6 +54,7 @@ class DefaultFirebaseOptions {
     appId: '1:290573097669:android:15c73bd359238894912eac',
     messagingSenderId: '290573097669',
     projectId: 'first-firebase-project-94b53',
+    databaseURL: 'https://first-firebase-project-94b53-default-rtdb.firebaseio.com',
     storageBucket: 'first-firebase-project-94b53.firebasestorage.app',
   );
   static const FirebaseOptions ios = FirebaseOptions(
@@ -61,6 +62,7 @@ class DefaultFirebaseOptions {
     appId: '1:290573097669:ios:d841ae2a8b2ac77a912eac',
     messagingSenderId: '290573097669',
     projectId: 'first-firebase-project-94b53',
+    databaseURL: 'https://first-firebase-project-94b53-default-rtdb.firebaseio.com',
     storageBucket: 'first-firebase-project-94b53.firebasestorage.app',
     iosBundleId: 'com.example.firebaseFirstApp',
   );
