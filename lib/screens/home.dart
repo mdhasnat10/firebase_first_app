@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_first_app/models/football_match.dart';
 import 'package:flutter/material.dart';
 
@@ -53,7 +54,6 @@ class _HomeScreenState extends State<HomeScreen> {
           if (snapshot.connectionState == .waiting) {
             return Center(child: CircularProgressIndicator());
           }
-
           if (snapshot.hasError) {
             return Center(child: Text(snapshot.error.toString()));
           }
@@ -73,16 +73,24 @@ class _HomeScreenState extends State<HomeScreen> {
             itemCount: footballMatchList.length,
             itemBuilder: (context, index) {
               final FootballMatch match = footballMatchList[index];
-              return ListTile(
-                leading: CircleAvatar(
-                  radius: 8,
-                  backgroundColor: match.isRunning ? Colors.green : Colors.grey,
-                ),
-                title: Text('${match.team1Nmae} vs ${match.team2Nmae}'),
-                subtitle: Text('Winner Team: ${match.winnerTeam}'),
-                trailing: Text(
-                  '${match.team1Score}-${match.team2Score}',
-                  style: const TextStyle(fontSize: 18),
+              return Dismissible(
+                onDismissed: (_) {
+                  _onDismisses(match.id);
+                },
+                key: Key(match.id),
+                child: ListTile(
+                  leading: CircleAvatar(
+                    radius: 8,
+                    backgroundColor: match.isRunning
+                        ? Colors.green
+                        : Colors.grey,
+                  ),
+                  title: Text('${match.team1Name} vs ${match.team2Name}'),
+                  subtitle: Text('Winner Team: ${match.winnerTeam}'),
+                  trailing: Text(
+                    '${match.team1Score}-${match.team2Score}',
+                    style: const TextStyle(fontSize: 18),
+                  ),
                 ),
               );
             },
@@ -90,6 +98,39 @@ class _HomeScreenState extends State<HomeScreen> {
           );
         },
       ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: _onTapAddNewMatch,
+        child: const Icon(Icons.add),
+      ),
     );
+  }
+
+  void _onTapAddNewMatch() {
+    FootballMatch footballMatch = FootballMatch(
+      id: 'porvsmor',
+      team1Name: 'Brazil',
+      team2Name: 'Morocco',
+      team1Score: 1,
+      team2Score: 1,
+      winnerTeam: '',
+      isRunning: false,
+    );
+    //ADD matches by SET and Add
+    // FirebaseFirestore.instance.collection('football').doc(footballMatch.id).set(footballMatch.toJson());
+    // FirebaseFirestore.instance.collection('football').add(footballMatch.toJson());
+
+    // UPDATE
+    FirebaseFirestore.instance
+        .collection('football')
+        .doc(footballMatch.id)
+        .update(footballMatch.toJson());
+  }
+
+  void _onDismisses(String docId) {
+    FirebaseFirestore.instance.collection('football').doc(docId).delete();
+  }
+
+  void _onTapLogoutButton() {
+    FirebaseAuth.instance.signOut();
   }
 }
