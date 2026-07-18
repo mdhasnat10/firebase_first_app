@@ -7,6 +7,7 @@ import 'package:firebase_first_app/screens/signin_Screen.dart';
 import 'package:firebase_first_app/screens/signup_screen.dart';
 import 'package:firebase_first_app/utils/analytics_route_observer.dart';
 import 'package:firebase_first_app/utils/crushlytics_route_observer.dart';
+import 'package:firebase_first_app/utils/fcm_utils.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -23,6 +24,12 @@ Future<void> main() async {
     FirebaseCrashlytics.instance.recordError(error, stack, fatal: true);
     return true;
   };
+
+  await FcmUtils.initialize();
+
+  print(await FcmUtils.getFcmToken());
+
+  FcmUtils.onRefreshToken();
 
   runApp(const MyApp());
 }
